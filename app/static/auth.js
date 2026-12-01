@@ -100,7 +100,7 @@ const InventoryAuth = (() => {
         if (reason === "ended") show("Сессия завершена. Войдите снова.", true);
         const handleResult = result => {
             if (result.status === "authenticated") location.replace(result.user?.recovery_required
-                ? "/static/security.html" : "/static/index.html");
+                ? "/static/security.html" : "/static/dashboard.html");
             else if (result.status === "password_setup") {
                 loginForm.hidden = true;
                 setupForm.hidden = false;
@@ -154,7 +154,25 @@ const InventoryAuth = (() => {
     }
     function sessionBar(user) {
         const navigation = document.querySelector(".sidebar-nav");
+        if (navigation) {
+            const overview = document.createElement("a");
+            overview.href = "/static/dashboard.html";
+            overview.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span>Обзор склада</span>';
+            if (document.body.dataset.page === "dashboard") {
+                overview.className = "active";
+                overview.setAttribute("aria-current", "page");
+            }
+            navigation.prepend(overview);
+        }
         if (user.role === "admin" && navigation) {
+            const journal = document.createElement("a");
+            journal.href = "/static/warehouse_journal.html";
+            journal.textContent = "Журнал операций";
+            if (document.body.dataset.page === "warehouse-journal") {
+                journal.className = "active";
+                journal.setAttribute("aria-current", "page");
+            }
+            navigation.append(journal);
             const link = document.createElement("a");
             link.href = "/static/security.html";
             const icon = document.createElement("span");
@@ -174,7 +192,7 @@ const InventoryAuth = (() => {
         const name = document.createElement("span");
         name.textContent = `${user.full_name} · ${user.role === "admin" ? "Администратор" : "Работник"}`;
         bar.append(name);
-        for (const [href, label] of [["/static/index.html", "Склад"], ["/static/password.html", "Сменить пароль"],
+        for (const [href, label] of [["/static/dashboard.html", "Обзор склада"], ["/static/password.html", "Сменить пароль"],
             ...(user.role === "admin" ? [["/static/users.html", "Пользователи"], ["/static/security.html", "Безопасность"]] : [])]) {
             const link = document.createElement("a"); link.href = href; link.textContent = label; bar.append(link);
         }
@@ -350,8 +368,11 @@ const InventoryAuth = (() => {
         }
         sessionBar(currentUser);
         if (currentUser.role !== "admin") {
-            document.querySelectorAll('a[href="/static/delete_product.html"], a[href="/static/delete_shelf_stock.html"]').forEach(link => { link.hidden = true; });
-            if (page === "users" || page === "security" || /\/delete_(product|shelf_stock)\.html$/.test(location.pathname)) {
+            document.querySelectorAll('a[href="/static/delete_product.html"], a[href="/static/delete_shelf_stock.html"], [data-admin-only]').forEach(link => { link.hidden = true; });
+            if (page === "stock-adjustment") {
+                document.querySelector("[data-stock-adjustment]").hidden = true;
+            }
+            if (page === "users" || page === "security" || page === "warehouse-journal" || /\/delete_(product|shelf_stock)\.html$/.test(location.pathname)) {
                 document.querySelectorAll("main form, main table").forEach(element => { element.hidden = true; });
                 show("Это действие доступно только администратору.", true);
                 return false;
@@ -368,9 +389,9 @@ const InventoryAuth = (() => {
                     form.reset(); goLogin("changed");
                 });
             });
-        } else {
+        } else if (page !== "warehouse-journal") {
             const form = document.querySelector("main form");
-            form.addEventListener("submit", event => {
+            form?.addEventListener("submit", event => {
                 event.preventDefault();
                 submit(form, async () => {
                     try {

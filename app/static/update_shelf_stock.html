@@ -8,7 +8,7 @@
     <script src="/static/auth.js" defer></script>
     <script src="/static/panel.js" defer></script>
 </head>
-<body>
+<body data-page="stock-adjustment">
 <div class="app-shell"><aside class="sidebar">
   <a class="brand" href="index.html" aria-label="Склад — главная">
     <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 12 6.5v13L16 29 4 22.5v-13L16 3Z"/><path d="m4.8 9.8 11.2 6.1 11.2-6.1M16 15.9V29M10 6.2l12 6.4"/></svg></span><span>Склад</span>
@@ -20,7 +20,7 @@
   <div class="page-topbar"><span class="topbar-caption">РАБОЧЕЕ ПРОСТРАНСТВО</span><span class="topbar-status"><i></i> Основной склад</span></div>
   <header class="page-heading"><h1>Изменить количество</h1><p>Пополните остаток или спишите нужное количество.</p></header>
   <div class="workspace-grid">
-  <section class="content-card"><p class="hint">Укажите положительное число для добавления товара или отрицательное — для списания.</p>
+  <section class="content-card" data-stock-adjustment><p class="hint">Укажите положительное число для добавления товара или отрицательное — для списания.</p>
 
     <form action="/api/v1/stock/patch-form" method="post" accept-charset="utf-8">
         <label for="product-barcode">Штрихкод товара</label>
@@ -31,6 +31,9 @@
 
         <label for="quantity-change">Изменение количества</label>
         <input id="quantity-change" name="adding" type="number" step="1" value="1" required>
+
+        <label for="reason">Причина (необязательно)</label>
+        <input id="reason" name="reason" maxlength="500" autocomplete="off">
 
         <button type="submit">Изменить</button>
     </form></section>

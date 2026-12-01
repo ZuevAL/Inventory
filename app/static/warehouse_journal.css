@@ -1,0 +1,44 @@
+#journal .journal-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 12px;
+  width: 100%;
+}
+
+.journal-filters label,
+.journal-filters button,
+.journal-pagination button {
+  margin: 0;
+}
+
+.journal-filters input,
+.journal-filters select {
+  margin-top: 5px;
+}
+
+#journal table {
+  min-width: 760px;
+}
+
+#journal .table-scroll {
+  margin-top: 20px;
+}
+
+.journal-secondary {
+  display: block;
+  color: #536258;
+  font-size: .8125rem;
+}
+
+.journal-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.journal-pagination span {
+  margin-right: auto;
+}

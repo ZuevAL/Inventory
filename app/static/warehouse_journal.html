@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Журнал операций</title>
+  <link rel="stylesheet" href="/static/index_style.css">
+  <link rel="stylesheet" href="/static/warehouse_journal.css">
+  <script src="/static/auth.js" defer></script>
+  <script src="/static/warehouse_journal.js" defer></script>
+</head>
+<body data-page="warehouse-journal">
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/static/dashboard.html" aria-label="Склад — главная">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 12 6.5v13L16 29 4 22.5v-13L16 3Z"/><path d="m4.8 9.8 11.2 6.1 11.2-6.1M16 15.9V29M10 6.2l12 6.4"/></svg></span>
+      <span>Склад</span>
+    </a>
+    <nav class="sidebar-nav" aria-label="Разделы склада">
+      <p class="nav-label">КАТАЛОГ</p>
+      <a href="/static/index.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z"/><path d="m3.8 7.8 8.2 4.4 8.2-4.4M12 12.2V21M7.8 5.2l8.4 4.5"/></svg></span>Товары</a>
+      <p class="nav-label">СКЛАД</p>
+      <a href="/static/shelf.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M4 15h16M9 4v5m6-5v5m6-1v5m6-5v5m-6 1v4m-6-4v4"/></svg></span>Полки</a>
+      <a href="/static/shelf_stock.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M7 4v6m10-6v6M7 14v6m10-6v6M9 12h6m-2-2 2 2-2 2"/></svg></span>Разместить товар</a>
+      <a href="/static/update_shelf_stock.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11m7 9V4m7 16v-7"/></svg></span>Остатки</a>
+      <a href="/static/delete_shelf_stock.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M7 4v6m10-6v6M7 14v6m10-6v6M9 12h6m-2-2 2 2-2 2"/></svg></span>Снять с полки</a>
+      <p class="nav-label">УПРАВЛЕНИЕ</p>
+      <a href="/static/delete_product.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 4v7m4-7v7M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>Удалить товар</a>
+      <a href="/static/users.html" data-admin-only><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20m1-15a3 3 0 0 1 0 6m2 3a4.5 4.5 0 0 1 3 4.5V20"/></svg></span>Пользователи</a>
+      <a href="/static/password.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span>Сменить пароль</a>
+    </nav>
+  </aside>
+  <main class="page-main">
+    <header class="page-heading">
+      <h1>Журнал операций</h1>
+      <p>Складские операции и изменения из веб-панели.</p>
+    </header>
+    <section class="content-card is-wide" id="journal" hidden>
+      <form class="journal-filters" id="journal-filters" aria-label="Фильтры журнала">
+        <label>С <input type="datetime-local" name="start"></label>
+        <label>До <input type="datetime-local" name="end"></label>
+        <label>Логин сотрудника <input name="login" maxlength="32"></label>
+        <label>Товар или штрихкод <input name="product" maxlength="512"></label>
+        <label>Полка <input name="shelf" maxlength="512"></label>
+        <label>Операция
+          <select name="kind">
+            <option value="">Все операции</option>
+            <option value="putaway">Раскладка</option>
+            <option value="pick">Сборка</option>
+            <option value="stock_created">Размещение из веб-панели</option>
+            <option value="stock_adjusted">Корректировка остатка</option>
+            <option value="stock_removed">Снятие с полки</option>
+            <option value="product_created">Добавление товара</option>
+            <option value="product_deleted">Удаление товара</option>
+            <option value="shelf_created">Добавление полки</option>
+          </select>
+        </label>
+        <button type="submit">Показать</button>
+      </form>
+      <p id="journal-status" class="list-status" role="status" hidden></p>
+      <div class="table-scroll" id="journal-table" hidden>
+        <table aria-label="Складские операции">
+          <thead>
+            <tr>
+              <th scope="col">Время на сервере</th>
+              <th scope="col">Время на телефоне</th>
+              <th scope="col">Сотрудник</th>
+              <th scope="col">Операция</th>
+              <th scope="col">Товар</th>
+              <th scope="col">Полка</th>
+              <th scope="col">Изменение</th>
+              <th scope="col">Причина</th>
+            </tr>
+          </thead>
+          <tbody id="journal-entries"></tbody>
+        </table>
+      </div>
+      <div class="journal-pagination" id="journal-pagination" hidden>
+        <span id="journal-range" aria-live="polite"></span>
+        <button class="secondary" type="button" id="journal-prev">Назад</button>
+        <button class="secondary" type="button" id="journal-next">Далее</button>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

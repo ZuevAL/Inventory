@@ -1,0 +1,5 @@
+{$INVENTORY_SITE} {
+    @home path /
+    redir @home /static/login.html 302
+    reverse_proxy api:8000
+}

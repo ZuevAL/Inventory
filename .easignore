@@ -1,0 +1,12 @@
+/*
+!/.easignore
+!/mobile/
+/mobile/.env*
+/mobile/.expo/
+/mobile/node_modules/
+/mobile/dist/
+/mobile/android/
+/mobile/ios/
+/mobile/credentials.json
+/mobile/**/*.jks
+/mobile/**/*.keystore

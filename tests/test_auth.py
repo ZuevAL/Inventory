@@ -283,7 +283,7 @@ def test_reset_ends_target_session(auth_env, role):
     assert me(auth_env.client, admin).status_code == 200
 
 
-def test_worker_can_work_but_cannot_delete_or_manage_users(auth_env):
+def test_worker_can_place_stock_but_cannot_adjust_delete_or_manage_users(auth_env):
     auth_env.create_user()
     worker = login(auth_env.client)
     auth = headers(worker)
@@ -296,8 +296,8 @@ def test_worker_can_work_but_cannot_delete_or_manage_users(auth_env):
     }).status_code == 200
     assert auth_env.client.patch(PREFIX + "/stock/", headers=auth, params={
         "barcode": "12345", "shelf_code": "A1", "adding": 3,
-    }).status_code == 200
-    assert auth_env.client.get(PREFIX + "/stock/", headers=auth).json()[0]["quantity"] == 5
+    }).status_code == 403
+    assert auth_env.client.get(PREFIX + "/stock/", headers=auth).json()[0]["quantity"] == 2
     for path in ("/products/", "/stock/"):
         response = auth_env.client.delete(PREFIX + path, headers=auth, params={
             "barcode": "12345", "shelf_code": "A1",
@@ -478,10 +478,12 @@ def test_worker_browser_forms_and_password_change(auth_env):
         ("/products/form", {"name": "Product", "barcode": "p1"}),
         ("/shelves/form", {"code": "S1"}),
         ("/stock/form", {"product_barcode": "p1", "shelf_code": "S1", "quantity": 2}),
-        ("/stock/patch-form", {"barcode": "p1", "shelf_code": "S1", "adding": 3}),
     ]:
         assert client.post(PREFIX + path, data=data, headers=csrf).status_code == 200
-    assert client.get(PREFIX + "/stock/").json()[0]["quantity"] == 5
+    assert client.post(PREFIX + "/stock/patch-form", data={
+        "barcode": "p1", "shelf_code": "S1", "adding": 3,
+    }, headers=csrf).status_code == 403
+    assert client.get(PREFIX + "/stock/").json()[0]["quantity"] == 2
     assert web_post(client, "/auth/password/change", {"current_password": TEST_PASSWORD, "new_password": NEW_PASSWORD}).status_code == 200
     assert not client.cookies.get(ACCESS_COOKIE) and not client.cookies.get(REFRESH_COOKIE)
     assert client.get(PREFIX + "/auth/me").status_code == 401
